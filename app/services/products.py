@@ -5,10 +5,18 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session, selectinload
 
 from app.db.models import InventoryBatch
-from app.domain.fuzzy import STORAGE_LOCATIONS, STORAGE_SHORT_LABELS, urgency, urgency_label, urgency_reason
+from app.domain.fuzzy import (
+    SOON_THRESHOLD,
+    STORAGE_LOCATIONS,
+    STORAGE_SHORT_LABELS,
+    URGENT_THRESHOLD,
+    urgency,
+    urgency_label,
+    urgency_reason,
+)
 
 
-def validate_product_input(name, quantity, opened_on, today=None):
+def validate_product_input(name, quantity, opened_on, expires_on=None, today=None):
     today = today or date.today()
     if not name.strip():
         raise ValueError("Назва продукту не може бути порожньою.")
@@ -16,6 +24,8 @@ def validate_product_input(name, quantity, opened_on, today=None):
         raise ValueError("Кількість продукту має бути більшою за нуль.")
     if opened_on is not None and opened_on > today:
         raise ValueError("Дата відкриття не може бути в майбутньому.")
+    if opened_on is not None and expires_on is not None and opened_on > expires_on:
+        raise ValueError("Дата відкриття не може бути пізніше за термін придатності.")
 
 
 def product_rows(db: Session, storage=None):
@@ -80,6 +90,6 @@ def product_rows(db: Session, storage=None):
 def product_stats(rows):
     return {
         "total": len(rows),
-        "urgent": sum(row["u"] >= 0.7 for row in rows),
-        "soon": sum(0.35 <= row["u"] < 0.7 for row in rows),
+        "urgent": sum(row["u"] >= URGENT_THRESHOLD for row in rows),
+        "soon": sum(SOON_THRESHOLD <= row["u"] < URGENT_THRESHOLD for row in rows),
     }

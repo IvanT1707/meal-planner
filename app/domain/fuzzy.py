@@ -20,9 +20,9 @@ class ProductCategory:
     recommended_storage: str
 
 
-# 14 днів — нейтральна шкала для терміну на упаковці. Коротший FoodKeeper-
-# орієнтир робить однакову кількість днів до expiry більш терміновою.
-_REFERENCE_OPEN_DAYS = 14
+URGENT_THRESHOLD = 0.70
+SOON_THRESHOLD = 0.35
+
 PRODUCT_CATEGORIES = (
     ProductCategory("meat_fish", "М'ясо, птиця та риба", 2, 0.85, "fridge"),
     ProductCategory("dairy", "Молочні продукти та яйця", 4, 0.95, "fridge"),
@@ -79,7 +79,11 @@ RULES = [
 
 
 def _day_terms(e):
-    return {"critical": _down(e, 0, 2), "soon": _tri(e, 1, 5, 10), "plenty": _up(e, 5, 12)}
+    return {
+        "critical": _down(e, 1, 4),
+        "soon": _tri(e, 1, 5, 10),
+        "plenty": _up(e, 5, 12),
+    }
 
 
 def _open_terms(days_open, max_open_days):
@@ -114,8 +118,6 @@ def urgency(expires_on, opened_on=None, category=DEFAULT_CATEGORY, today=None, s
         * category_config.perishability_factor
         / storage_rate
     )
-    if effective <= 2:
-        return 1.0
     effective_days_open = days_open * storage_rate if days_open is not None else None
     d, o = _day_terms(effective), _open_terms(effective_days_open, category_config.max_open_days)
 
@@ -140,21 +142,23 @@ def urgency_reason(expires_on, opened_on, category, storage_location, today=None
         return "Зберігається поза холодильником"
 
     days_open = (today - opened_on).days if opened_on else None
+    storage_rate = FREEZER_SPOILAGE_RATE if storage_location == "freezer" else 1.0
+    effective_days_open = days_open * storage_rate if days_open is not None else None
+    if storage_location == "freezer":
+        return "У морозилці — запас тривалий"
     if days_open is not None:
-        open_share = days_open / category_config.max_open_days
+        open_share = effective_days_open / category_config.max_open_days
         if open_share >= 0.75:
             return f"Відкрито {days_open} із {category_config.max_open_days} дн."
 
-    if storage_location == "freezer":
-        return "У морозилці — запас тривалий"
     if days_to_expiry <= 6:
         return f"Спливає через {days_to_expiry} дн."
     return "Термін достатній"
 
 
 def urgency_label(u):
-    if u >= 0.7:
+    if u >= URGENT_THRESHOLD:
         return "Терміново"
-    if u >= 0.35:
+    if u >= SOON_THRESHOLD:
         return "Скоро"
     return "Є час"

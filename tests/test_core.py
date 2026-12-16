@@ -10,6 +10,7 @@ from app.api.routes.planning import aggregate_stock
 from app.db import Base
 from app.db.models import Ingredient, InventoryBatch
 from app.db.seed import seed_ingredients
+from app.domain.demo import DEMO
 from app.domain.fuzzy import (
     CATEGORIES,
     CATEGORY_CONFIG,
@@ -33,6 +34,41 @@ def u(days, opened_ago=None, cat="produce_hard"):
 
 def test_urgency_decreases_with_more_days_left():
     assert u(0) > u(3) > u(6) > u(15)
+
+
+def test_dairy_urgency_is_monotonic_and_without_large_daily_jump():
+    values = [
+        urgency(
+            TODAY + timedelta(days=days),
+            None,
+            "dairy",
+            today=TODAY,
+            storage_location="fridge",
+        )
+        for days in (0, 1, 2, 3, 4, 5, 6, 8, 10)
+    ]
+
+    assert all(current >= following for current, following in zip(values, values[1:]))
+    assert all(abs(current - following) <= 0.25 for current, following in zip(values, values[1:]))
+
+
+def test_freezer_chicken_reason_matches_low_urgency():
+    frozen_chicken = urgency(
+        TODAY + timedelta(days=30),
+        TODAY - timedelta(days=2),
+        "meat_fish",
+        today=TODAY,
+        storage_location="freezer",
+    )
+    reason = urgency_reason(
+        TODAY + timedelta(days=30),
+        TODAY - timedelta(days=2),
+        "meat_fish",
+        "freezer",
+        today=TODAY,
+    )
+    assert frozen_chicken < 0.35
+    assert reason == "У морозилці — запас тривалий"
 
 
 def test_expired_and_far_products():
@@ -167,6 +203,23 @@ def test_recipes_define_portion_weights_and_slots_calculate_total_weight():
         assert slot.total_weight_g == slot.servings * slot.portion_weight_g
 
 
+def test_recipe_units_are_consistent_between_recipes_and_demo():
+    units_by_ingredient = {}
+    for recipe in RECIPES:
+        for name, (_, unit) in recipe["ingredients"].items():
+            units_by_ingredient.setdefault(name, set()).add(unit)
+
+    for name, _, _, _, unit, _, _ in DEMO:
+        units_by_ingredient.setdefault(name, set()).add(unit)
+
+    conflicts = {
+        name: units
+        for name, units in units_by_ingredient.items()
+        if len(units) > 1
+    }
+    assert conflicts == {}
+
+
 def test_batch_cooking_uses_leftover_on_next_day_without_rescanning_stock():
     recipes = [
         {"name": "Тестовий сніданок", "meal_types": ["breakfast"], "servings": 1, "keeps_days": 1, "ingredients": {}},
@@ -281,6 +334,14 @@ def test_product_validation_and_inventory_stats():
         validate_product_input("молоко", 0, None, today=TODAY)
     with pytest.raises(ValueError, match="майбутньому"):
         validate_product_input("молоко", 1, TODAY + timedelta(days=1), today=TODAY)
+    with pytest.raises(ValueError, match="пізніше"):
+        validate_product_input(
+            "молоко",
+            1,
+            TODAY - timedelta(days=2),
+            expires_on=TODAY - timedelta(days=3),
+            today=TODAY,
+        )
 
     stats = product_stats([{"u": 0.9}, {"u": 0.5}, {"u": 0.1}])
     assert stats == {"total": 3, "urgent": 1, "soon": 1}

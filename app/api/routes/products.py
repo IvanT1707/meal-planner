@@ -50,7 +50,7 @@ def add_product(
         except ValueError as error:
             raise HTTPException(status_code=422, detail="Дата відкриття має бути коректною датою.") from error
     try:
-        validate_product_input(ingredient.name, quantity, opened_date)
+        validate_product_input(ingredient.name, quantity, opened_date, expires_on=expires_on)
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
 
