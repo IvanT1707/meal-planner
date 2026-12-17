@@ -78,7 +78,12 @@
 </div>
 {% else %}
 <div class="empty-state">
+  {% if storage %}
+  <p class="empty-state-title">У цій зоні зберігання поки немає продуктів</p>
+  <p class="empty-state-text">Оберіть іншу зону зберігання або додайте новий продукт.</p>
+  {% else %}
   <p class="empty-state-title">Запаси продуктів порожні</p>
   <p class="empty-state-text">Додайте продукт або завантажте демо-набір, щоб побачити оцінку терміновості.</p>
+  {% endif %}
 </div>
 {% endif %}

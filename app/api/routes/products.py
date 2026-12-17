@@ -16,11 +16,13 @@ router = APIRouter()
 
 
 def products_response(request: Request, db: Session, storage=None):
-    rows = product_rows(db, storage)
+    # Валідуємо параметр зони зберігання, щоб невалідне значення не показувалося як активний фільтр
+    active_storage = storage if storage in STORAGE_LOCATIONS else None
+    rows = product_rows(db, active_storage)
     return templates.TemplateResponse(
         request,
         "partials/_products.html",
-        {"rows": rows, "stats": product_stats(rows)},
+        {"rows": rows, "stats": product_stats(rows), "storage": active_storage},
     )
 
 

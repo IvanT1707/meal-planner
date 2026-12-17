@@ -14,7 +14,7 @@
               <div class="d-flex align-items-center gap-2 flex-wrap">
                 <strong class="meal-title">{{ slot.recipe }}</strong>
                 {% if slot.is_leftover %}
-                <span class="meal-badge meal-badge-leftover">Залишок · {{ slot.portion_number }}-га з {{ slot.servings }} (~{{ slot.portion_weight_g }} г)</span>
+                <span class="meal-badge meal-badge-leftover">Залишок · {{ slot.portion_number }} із {{ slot.servings }} (~{{ slot.portion_weight_g }} г)</span>
                 {% else %}
                 <span class="meal-badge meal-badge-cook">Готувати · {{ slot.servings }} порц. (~{{ slot.total_weight_g }} г)</span>
                 {% endif %}

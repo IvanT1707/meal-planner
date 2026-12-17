@@ -90,7 +90,7 @@
           <div class="row g-3">
             <div class="col-md-6"><label for="ingredient_id" class="form-label">Інгредієнт</label>
               <select id="ingredient_id" name="ingredient_id" class="form-select" required>
-                {% for ingredient in ingredients %}<option value="{{ ingredient.id }}" data-unit="{{ ingredient.default_unit }}" data-category="{{ ingredient.default_category }}" data-recommended-storage="{{ category_options | selectattr('key', 'equalto', ingredient.default_category) | map(attribute='recommended_storage') | first }}">{{ ingredient.name|capitalize }}</option>{% endfor %}
+                {% for ingredient in ingredients %}<option value="{{ ingredient.id }}" data-unit="{{ ingredient.default_unit }}" data-category="{{ ingredient.default_category }}" data-category-label="{{ categories.get(ingredient.default_category, ingredient.default_category) }}" data-recommended-storage="{{ category_options | selectattr('key', 'equalto', ingredient.default_category) | map(attribute='recommended_storage') | first }}">{{ ingredient.name|capitalize }}</option>{% endfor %}
               </select>
             </div>
             <div class="col-md-3"><label for="category-display" class="form-label">Категорія</label><input id="category-display" class="form-control" readonly></div>
@@ -98,7 +98,7 @@
             <div class="col-md-6"><label for="storage_location" class="form-label">Місце зберігання</label>
               <select id="storage_location" name="storage_location" class="form-select">{% for key, label in storage_locations.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}</select>
             </div>
-            <div class="col-6 col-md-3"><label for="quantity" class="form-label">Кількість</label><input id="quantity" name="quantity" type="number" step="any" min="0.001" class="form-control" required></div>
+            <div class="col-md-6"><label for="quantity" class="form-label">Кількість</label><input id="quantity" name="quantity" type="number" step="any" min="0.001" class="form-control" required></div>
             <div class="col-md-6"><label for="expires_on" class="form-label">Придатний до</label><input id="expires_on" name="expires_on" type="date" class="form-control" required></div>
             <div class="col-md-6"><label for="opened_on" class="form-label">Відкрито (необов'язково)</label><input id="opened_on" name="opened_on" type="date" max="{{ today }}" class="form-control"></div>
           </div>
@@ -134,7 +134,9 @@
 
   function applyIngredientDefaults() {
     const option = ingredientSelect.selectedOptions[0];
-    categoryDisplay.value = option.dataset.category;
+    const categoryLabel = option.dataset.categoryLabel || option.dataset.category;
+    categoryDisplay.value = categoryLabel;
+    categoryDisplay.title = categoryLabel;
     unitDisplay.value = option.dataset.unit;
     storageSelect.value = option.dataset.recommendedStorage;
   }
