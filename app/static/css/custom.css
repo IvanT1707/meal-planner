@@ -1,0 +1,704 @@
+/*
+ * Кастомні стилі планувальника раціону (поверх Bootstrap 5).
+ * Усі кольори підібрані відповідно до DESIGN.md та перевірені на контраст WCAG 2.1 AA:
+ * - текст >= 4.5:1 (більшість пар >= 6:1),
+ * - графічні індикатори шкали терміновості >= 3:1.
+ */
+
+:root {
+  /* Поверхні та межі */
+  --bg: #f4f7f5;
+  --surface: #ffffff;
+  --surface-subtle: #f8fbf9;
+  --border: #d3e0dc;
+  --border-strong: #b6cbc4;
+  --divider: #e7efec;
+
+  /* Типографіка */
+  --ink: #14302b;
+  --ink-secondary: #47605a;
+  --ink-muted: #556b65;
+
+  /* Основний кухонний акцент (бірюзово-хвойний) */
+  --accent: #1b675b;
+  --accent-hover: #155349;
+  --accent-active: #104139;
+  --accent-soft: #e6f2ef;
+  --accent-border: #b7d8d0;
+
+  /* Шкала терміновості (Fuzzy Logic 0–1) */
+  --hi: #b8372c;
+  --hi-text: #8f251c;
+  --hi-soft: #fdf1f0;
+  --hi-border: #efc7c2;
+
+  --mid: #a66808;
+  --mid-text: #7a4b00;
+  --mid-soft: #fdf6e7;
+  --mid-border: #ebd29e;
+
+  --lo: #2f7d55;
+  --lo-text: #1f5c3d;
+  --lo-soft: #edf7f1;
+  --lo-border: #bddcc9;
+
+  --urg-track: #e7efec;
+  --urg-track-border: #c3d4ce;
+
+  /* Нейтральні бейджі */
+  --badge-neutral-bg: #eef3f1;
+  --badge-neutral-text: #334a44;
+  --badge-neutral-border: #cfdcd7;
+
+  --radius-lg: 0.875rem;
+  --radius-md: 0.625rem;
+  --radius-sm: 0.45rem;
+  --shadow-soft: 0 1px 2px rgba(20, 48, 43, 0.04), 0 6px 18px rgba(20, 48, 43, 0.04);
+}
+
+/* Базова типографіка та стани браузера */
+body {
+  font-family: "Onest", system-ui, -apple-system, "Segoe UI", sans-serif;
+  background-color: var(--bg);
+  color: var(--ink);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-muted {
+  color: var(--ink-muted) !important;
+}
+
+/* Оболонка сторінки та верхня панель */
+.app-shell {
+  max-width: 1180px;
+}
+
+.navbar,
+.panel,
+.plan-day,
+.shopping-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.panel {
+  padding: 1.5rem;
+  box-shadow: var(--shadow-soft);
+}
+
+.navbar {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #ffffff;
+  padding: 0.85rem 1.25rem;
+  gap: 0.5rem 1rem;
+  flex-wrap: wrap;
+}
+
+.navbar-brand {
+  color: #ffffff;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+  margin-right: 0;
+}
+
+.navbar-subtitle {
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.875rem;
+}
+
+/* Вкладки навігації */
+.nav-tabs {
+  border-bottom-color: var(--border);
+  gap: 0.25rem;
+}
+
+.nav-tabs .nav-link {
+  color: var(--ink-secondary);
+  font-weight: 500;
+  border: 1px solid transparent;
+  border-top-left-radius: var(--radius-md);
+  border-top-right-radius: var(--radius-md);
+  padding: 0.6rem 1.05rem;
+  transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.nav-tabs .nav-link:hover {
+  color: var(--ink);
+  border-color: var(--border) var(--border) transparent;
+  background-color: rgba(255, 255, 255, 0.6);
+}
+
+.nav-tabs .nav-link.active {
+  color: var(--accent);
+  font-weight: 600;
+  background-color: var(--surface);
+  border-color: var(--border) var(--border) var(--surface);
+}
+
+/* Кнопки (перевизначаємо змінні Bootstrap 5, щоб hover/focus не ставали синіми) */
+.btn-primary {
+  --bs-btn-color: #ffffff;
+  --bs-btn-bg: var(--accent);
+  --bs-btn-border-color: var(--accent);
+  --bs-btn-hover-color: #ffffff;
+  --bs-btn-hover-bg: var(--accent-hover);
+  --bs-btn-hover-border-color: var(--accent-hover);
+  --bs-btn-active-color: #ffffff;
+  --bs-btn-active-bg: var(--accent-active);
+  --bs-btn-active-border-color: var(--accent-active);
+  --bs-btn-focus-shadow-rgb: 27, 103, 91;
+  font-weight: 500;
+}
+
+.btn-outline-secondary {
+  --bs-btn-color: var(--ink-secondary);
+  --bs-btn-border-color: var(--border-strong);
+  --bs-btn-hover-color: var(--ink);
+  --bs-btn-hover-bg: var(--surface-subtle);
+  --bs-btn-hover-border-color: var(--ink-secondary);
+  --bs-btn-active-color: var(--ink);
+  --bs-btn-active-bg: var(--accent-soft);
+  --bs-btn-active-border-color: var(--accent);
+  --bs-btn-focus-shadow-rgb: 71, 96, 90;
+}
+
+/* Панель фільтрів місця зберігання */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.filter-pill {
+  border-radius: 999px;
+  padding: 0.35rem 0.85rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  min-height: 34px;
+}
+
+.filter-pill.active,
+.filter-pill[aria-pressed="true"] {
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+/* Індикатор завантаження HTMX */
+.htmx-indicator {
+  display: none;
+}
+
+.htmx-request .htmx-indicator,
+.htmx-request.htmx-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+/* KPI-картки (м'яке тонування + повна межа замість бічної смужки) */
+.kpi-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 0.8rem 1rem;
+  background: var(--surface-subtle);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.kpi-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--ink-secondary);
+  font-size: 0.84rem;
+  font-weight: 500;
+}
+
+.kpi-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  background: var(--ink-muted);
+}
+
+.kpi-card strong {
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.kpi-danger {
+  background: var(--hi-soft);
+  border-color: var(--hi-border);
+}
+
+.kpi-danger .kpi-label,
+.kpi-danger strong {
+  color: var(--hi-text);
+}
+
+.kpi-danger .kpi-dot {
+  background: var(--hi);
+}
+
+.kpi-warning {
+  background: var(--mid-soft);
+  border-color: var(--mid-border);
+}
+
+.kpi-warning .kpi-label,
+.kpi-warning strong {
+  color: var(--mid-text);
+}
+
+.kpi-warning .kpi-dot {
+  background: var(--mid);
+}
+
+/* Таблиця продуктів */
+.inventory-table {
+  --bs-table-hover-bg: var(--surface-subtle);
+  --bs-table-border-color: var(--divider);
+  margin-bottom: 0;
+}
+
+.inventory-table thead th {
+  font-weight: 600;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-secondary);
+  background-color: var(--surface-subtle);
+  border-bottom: 1px solid var(--border);
+  padding: 0.7rem 0.75rem;
+  white-space: nowrap;
+}
+
+.inventory-table tbody td {
+  padding: 0.85rem 0.75rem;
+  vertical-align: middle;
+}
+
+.product-name {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.date-expired {
+  color: var(--hi-text);
+  font-weight: 600;
+}
+
+.storage-badge {
+  display: inline-block;
+  padding: 0.25rem 0.55rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  border-radius: var(--radius-sm);
+  background-color: var(--badge-neutral-bg);
+  color: var(--badge-neutral-text);
+  border: 1px solid var(--badge-neutral-border);
+}
+
+/* Шкала терміновості (0–1) */
+.urgency-col {
+  min-width: 240px;
+}
+
+.urg {
+  height: 9px;
+  background: var(--urg-track);
+  border: 1px solid var(--urg-track-border);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 0.35rem;
+}
+
+.urg-bar {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.urg-bar.hi {
+  background: var(--hi);
+}
+
+.urg-bar.mid {
+  background: var(--mid);
+}
+
+.urg-bar.lo {
+  background: var(--lo);
+}
+
+.urgency-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.45rem;
+  font-size: 0.8125rem;
+  line-height: 1.35;
+}
+
+.urgency-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+
+.urgency-pill.hi {
+  background: var(--hi-soft);
+  color: var(--hi-text);
+  border-color: var(--hi-border);
+}
+
+.urgency-pill.mid {
+  background: var(--mid-soft);
+  color: var(--mid-text);
+  border-color: var(--mid-border);
+}
+
+.urgency-pill.lo {
+  background: var(--lo-soft);
+  color: var(--lo-text);
+  border-color: var(--lo-border);
+}
+
+.urgency-score {
+  font-weight: 600;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.urgency-reason {
+  color: var(--ink-muted);
+}
+
+/* Кнопки видалення та розкриття партій */
+.btn-delete-row {
+  color: var(--ink-secondary);
+  border-color: var(--border-strong);
+  min-height: 32px;
+}
+
+.btn-delete-row:hover {
+  color: var(--hi-text);
+  background-color: var(--hi-soft);
+  border-color: var(--hi-border);
+}
+
+.batch-details summary {
+  cursor: pointer;
+  color: var(--ink-secondary);
+  font-weight: 500;
+  padding: 0.2rem 0;
+}
+
+.batch-details summary:hover {
+  color: var(--ink);
+}
+
+.batch-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0;
+  border-top: 1px solid var(--divider);
+  font-size: 0.8125rem;
+}
+
+.btn-delete-batch {
+  color: var(--hi-text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 0.25rem 0.5rem;
+  min-height: 30px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.btn-delete-batch:hover {
+  background-color: var(--hi-soft);
+  border-color: var(--hi-border);
+  color: var(--hi-text);
+}
+
+/* Сітка тижневого плану харчування */
+.plan-day {
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(20, 48, 43, 0.03);
+}
+
+.plan-day-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.7rem 1.1rem;
+  background-color: var(--surface-subtle);
+  border-bottom: 1px solid var(--border);
+}
+
+.plan-day-title {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--ink);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.plan-day-body {
+  padding: 0.25rem 1.1rem;
+}
+
+.meal-row {
+  display: grid;
+  grid-template-columns: 96px 1fr;
+  gap: 0.45rem 1rem;
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--divider);
+}
+
+.meal-row:first-child {
+  border-top: none;
+}
+
+.meal-label {
+  color: var(--ink-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding-top: 0.18rem;
+}
+
+.meal-title {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--ink);
+  line-height: 1.35;
+}
+
+/* Бейджі «Готувати» (основний) та «Залишок» (вторинний) */
+.meal-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  border: 1px solid transparent;
+  font-variant-numeric: tabular-nums;
+}
+
+.meal-badge-cook {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent-border);
+}
+
+.meal-badge-leftover {
+  background-color: #eef2f0;
+  color: #495a55;
+  border-color: var(--border);
+  font-weight: 500;
+}
+
+.meal-meta-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-top: 0.45rem;
+}
+
+.meal-details summary {
+  cursor: pointer;
+  color: var(--ink-secondary);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.meal-details summary:hover {
+  color: var(--ink);
+}
+
+.meal-ingredients-list {
+  display: block;
+  margin-top: 0.25rem;
+  padding-left: 0.65rem;
+  border-left: 2px solid var(--border);
+  color: var(--ink-muted);
+  font-size: 0.82rem;
+}
+
+.meal-priority {
+  font-size: 0.82rem;
+  color: var(--lo-text);
+  background-color: var(--lo-soft);
+  border: 1px solid var(--lo-border);
+  border-radius: var(--radius-sm);
+  padding: 0.25rem 0.55rem;
+}
+
+.meal-to-buy {
+  font-size: 0.82rem;
+  color: var(--mid-text);
+  background-color: var(--mid-soft);
+  border: 1px solid var(--mid-border);
+  border-radius: var(--radius-sm);
+  padding: 0.25rem 0.55rem;
+}
+
+/* Список докупівлі */
+.shopping-card {
+  position: sticky;
+  top: 1rem;
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  padding: 1.1rem;
+  background: var(--surface-subtle);
+}
+
+.shopping-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 0.7rem;
+  margin-bottom: 0.4rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.shopping-count {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.15rem 0.5rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid var(--accent-border);
+  font-variant-numeric: tabular-nums;
+}
+
+.shopping-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--divider);
+  font-size: 0.9rem;
+}
+
+.shopping-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.shopping-qty {
+  font-weight: 600;
+  color: var(--ink-secondary);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Порожні стани (Empty States) */
+.empty-state {
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  background-color: var(--surface-subtle);
+  padding: 1.75rem 1.25rem;
+  text-align: center;
+}
+
+.empty-state-title {
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 0.3rem;
+}
+
+.empty-state-text {
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+  margin-bottom: 0;
+}
+
+/* Адаптивність */
+@media (max-width: 991.98px) {
+  .shopping-card {
+    position: static;
+    max-height: none;
+    overflow-y: visible;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .panel {
+    padding: 1rem;
+  }
+
+  .plan-day-header,
+  .plan-day-body {
+    padding-left: 0.9rem;
+    padding-right: 0.9rem;
+  }
+
+  .meal-row {
+    grid-template-columns: 1fr;
+    gap: 0.25rem;
+  }
+
+  .meal-label {
+    padding-top: 0;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .inventory-table thead th,
+  .inventory-table tbody td {
+    padding: 0.65rem 0.55rem;
+  }
+
+  .urgency-col {
+    min-width: 200px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-tabs .nav-link,
+  .urg-bar {
+    transition: none;
+  }
+}
